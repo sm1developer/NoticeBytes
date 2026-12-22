@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoticeBytes — Smart Digital Notice Board</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="bar glass">
+    <div class="wrap bar-in">
+      <div class="brand">
+        <img src="icon.png" alt="NoticeBytes logo" width="32" height="32">
+        <strong>Notice<span>Bytes</span></strong>
+      </div>
+      <div class="row">
+        <div id="swatches" class="swatches" role="group" aria-label="Accent color">
+          <button type="button" class="sw on" data-p="indigo" title="Indigo"></button>
+          <button type="button" class="sw" data-p="violet" title="Violet"></button>
+          <button type="button" class="sw" data-p="emerald" title="Emerald"></button>
+          <button type="button" class="sw" data-p="amber" title="Amber"></button>
+        </div>
+        <button type="button" id="mem-btn" class="btn">Members</button>
+        <button type="button" id="join-btn" class="btn">Join Board</button>
+        <button type="button" id="theme-btn" class="btn icon-btn" aria-label="Toggle theme">&#9790;</button>
+        <button type="button" id="add-btn" class="btn pri" aria-expanded="false">+ Notice</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap summary glass" aria-label="Board summary">
+    <div class="s-stats" aria-live="polite">
+      <span><b id="k-notices">0</b> Notices</span>
+      <span><b id="k-rsvp">0</b> Joined</span>
+      <button type="button" id="k-mem-card" class="s-link"><b id="k-mem">0</b> Members</button>
+      <span><b id="k-open">0</b> Open Tasks</span>
+    </div>
+    <div class="row">
+      <div id="avatar-stack" class="astack" title="View joined members"></div>
+      <button type="button" id="code-btn" class="code-chip" title="Copy board code"><b id="room-code">NB-MAIN</b></button>
+    </div>
+  </section>
+
+  <nav class="wrap controls" aria-label="Notice filters">
+    <div id="pills" class="pills" role="group"></div>
+    <div class="row tools">
+      <select id="sort" aria-label="Sort notices">
+        <option value="new">Newest</option>
+        <option value="top">Most Joined</option>
+        <option value="fill">Almost Full</option>
+        <option value="old">Oldest</option>
+        <option value="az">A &ndash; Z</option>
+      </select>
+      <input type="search" id="search" placeholder="Search..." aria-label="Search notices">
+    </div>
+  </nav>
+
+  <main class="wrap layout">
+    <section aria-label="Notices">
+      <form id="n-form" class="card glass form" hidden novalidate>
+        <div class="row bet"><h2 id="n-form-h">New Notice</h2><button type="button" id="n-cancel" class="mini">&times;</button></div>
+        <div class="fg">
+          <input type="text" id="n-title" placeholder="Title *" maxlength="120" required class="full">
+          <select id="n-dept">
+            <option>BCA</option><option>BBA</option><option>BBA TT</option><option>BTECH</option><option>BARCH</option><option>BPHARMACY</option><option>BSC</option><option>Exam Cell</option><option>Placements</option>
+          </select>
+          <select id="n-prio"><option value="Normal">Normal</option><option value="High">High Priority</option></select>
+          <input type="date" id="n-date" required>
+          <input type="text" id="n-time" placeholder="Time (e.g., 10:00 AM)" maxlength="24">
+          <input type="text" id="n-venue" placeholder="Venue" maxlength="48">
+          <input type="number" id="n-cap" min="5" max="500" value="40" placeholder="Seats" title="Max seats">
+          <input type="text" id="n-by" placeholder="Posted by" maxlength="40" class="full">
+          <textarea id="n-desc" rows="2" placeholder="Details or instructions..." maxlength="260" class="full"></textarea>
+        </div>
+        <div class="row bet">
+          <label class="chk"><input type="checkbox" id="n-imp"> Pin to top</label>
+          <button type="submit" id="n-submit" class="btn pri">Publish</button>
+        </div>
+        <p id="n-err" class="err" role="alert" hidden></p>
+      </form>
+      <div id="n-grid" class="grid" aria-live="polite"></div>
+      <p id="n-empty" class="card glass empty" hidden>No matching notices.</p>
+    </section>
+
+    <div class="rail">
+      <aside class="card glass side" aria-label="My tasks">
+        <div class="row bet"><h2>My Tasks</h2><span id="t-meta" class="mut">0%</span></div>
+        <div class="prog" aria-hidden="true"><div id="t-bar"></div></div>
+        <form id="t-form" class="t-form" novalidate>
+          <input type="text" id="t-title" placeholder="Add task..." maxlength="90" required>
+          <div class="row bet">
+            <input type="date" id="t-due" aria-label="Due date">
+            <button type="submit" class="btn pri">Add</button>
+          </div>
+        </form>
+        <div class="row bet">
+          <div id="t-tabs" class="tabs" role="group">
+            <button type="button" class="tab on" data-f="all">All</button>
+            <button type="button" class="tab" data-f="open">Open</button>
+            <button type="button" class="tab" data-f="done">Done</button>
+          </div>
+          <button type="button" id="t-clear" class="link" hidden>Clear</button>
+        </div>
+        <ul id="t-list" class="t-list" aria-live="polite"></ul>
+      </aside>
+
+      <section class="card glass pulse" aria-label="Top departments">
+        <div class="row bet"><h2>By Dept</h2><span class="mut">Joined</span></div>
+        <div id="dept-bars" class="bars"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="join-dlg" class="dlg glass">
+    <form id="join-form" method="dialog" novalidate>
+      <div class="row bet"><h2>Join Board</h2><button type="button" class="mini dlg-x">&times;</button></div>
+      <input type="text" id="j-name" placeholder="Full name *" maxlength="40" required>
+      <input type="text" id="j-roll" placeholder="Roll / USN (optional)" maxlength="20">
+      <select id="j-dept">
+        <option>BCA</option><option>BBA</option><option>BBA TT</option><option>BTECH</option><option>BARCH</option><option>BPHARMACY</option><option>BSC</option>
+      </select>
+      <input type="text" id="j-code" placeholder="Board code *" maxlength="16" required>
+      <div class="row">
+        <button type="button" class="mini preset" data-c="NB-MAIN">NB-MAIN</button>
+        <button type="button" class="mini preset" data-c="NB-BCA26">NB-BCA26</button>
+        <button type="button" class="mini preset" data-c="NB-EXAM">NB-EXAM</button>
+      </div>
+      <p id="j-err" class="err" hidden></p>
+      <div class="row bet">
+        <button type="button" id="j-leave" class="link" hidden>Leave</button>
+        <button type="submit" class="btn pri">Join</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="mem-dlg" class="dlg glass dlg-lg">
+    <div class="row bet"><h2>Members (<span id="m-total">0</span>)</h2><button type="button" class="mini dlg-x">&times;</button></div>
+    <div id="m-tabs" class="row" style="margin:.65rem 0"></div>
+    <ul id="m-list" class="m-list"></ul>
+    <div class="row bet" style="margin-top:.75rem">
+      <span id="m-summary" class="mut"></span>
+      <button type="button" id="m-join-shortcut" class="btn pri">Join / Edit</button>
+    </div>
+  </dialog>
+
+  <dialog id="view-dlg" class="dlg glass dlg-lg">
+    <div class="row bet"><div id="v-tags" class="row"></div><button type="button" class="mini dlg-x">&times;</button></div>
+    <h2 id="v-title" style="margin-top:.7rem"></h2>
+    <p id="v-desc" class="v-desc"></p>
+    <div id="v-meta" class="v-meta"></div>
+    <div class="cap-wrap" style="margin:.85rem 0">
+      <div class="row bet"><small class="mut">Occupancy</small><small id="v-cap-txt" class="mut"></small></div>
+      <div class="prog"><div id="v-cap-bar"></div></div>
+    </div>
+    <div><small class="mut">Joined students</small><div id="v-who" class="row" style="margin-top:.35rem"></div></div>
+    <div class="row bet v-actions">
+      <div class="row">
+        <button type="button" id="v-join" class="btn pri">Join</button>
+        <button type="button" id="v-task" class="btn">+ Task</button>
+        <button type="button" id="v-pin" class="btn">Pin</button>
+      </div>
+      <div class="row">
+        <button type="button" id="v-copy" class="mini">Copy</button>
+        <button type="button" id="v-edit" class="mini">Edit</button>
+        <button type="button" id="v-del" class="mini del">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast glass" role="status" aria-live="polite" hidden></div>
+
+  <footer class="wrap foot">
+    <span>NoticeBytes</span>
+    <div class="row">
+      <button type="button" id="csv-btn" class="link">CSV</button>
+      <button type="button" id="export-btn" class="link">JSON</button>
+      <button type="button" id="reset-btn" class="link">Reset</button>
+    </div>
+  </footer>
+</body>
+</html>
